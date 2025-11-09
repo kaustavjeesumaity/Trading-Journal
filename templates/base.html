@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Trading Journal{% endblock %}</title>
+    
+    <!-- Tailwind CSS CDN (for development) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        // Dark mode configuration with enhanced design system
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        },
+                        accent: {
+                            cyan: '#06b6d4',
+                            purple: '#a855f7',
+                            pink: '#ec4899',
+                        }
+                    },
+                    animation: {
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'slide-down': 'slideDown 0.3s ease-out',
+                        'fade-in': 'fadeIn 0.2s ease-in',
+                        'scale-in': 'scaleIn 0.2s ease-out',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        slideUp: {
+                            '0%': { transform: 'translateY(10px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        slideDown: {
+                            '0%': { transform: 'translateY(-10px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        scaleIn: {
+                            '0%': { transform: 'scale(0.95)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        }
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                        'gradient-conic': 'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
+                    }
+                }
+            }
+        }
+        
+        // Theme toggle functionality - defaults to light mode
+        if (localStorage.getItem('color-theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    
+    <style>
+        /* Custom scrollbar with modern styling */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #3b82f6, #8b5cf6);
+            border-radius: 10px;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #2563eb, #7c3aed);
+            background-clip: padding-box;
+        }
+
+        /* Glass morphism utility */
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .dark .glass {
+            background: rgba(15, 23, 42, 0.7);
+        }
+
+        /* Fix dropdown option colors in dark mode */
+        select option {
+            background-color: white;
+            color: #0f172a;
+        }
+
+        .dark select option {
+            background-color: #1e293b;
+            color: #f1f5f9;
+        }
+
+        /* Ensure form inputs are readable in dark mode */
+        .dark input[type="text"],
+        .dark input[type="email"],
+        .dark input[type="password"],
+        .dark input[type="number"],
+        .dark input[type="date"],
+        .dark input[type="datetime-local"],
+        .dark input[type="time"],
+        .dark textarea,
+        .dark select {
+            color-scheme: dark;
+        }
+
+        /* Smooth page transitions */
+        * {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Premium gradient text */
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Animated border gradient */
+        @keyframes borderGlow {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .border-glow {
+            animation: borderGlow 2s ease-in-out infinite;
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-blue-50/30 to-purple-50/20 dark:from-slate-950 dark:via-slate-900 dark:to-slate-900 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-300">
+    <!-- Navigation with glass effect -->
+    <nav class="glass border-b border-white/20 dark:border-slate-700/50 sticky top-0 z-50 shadow-lg shadow-blue-500/5 dark:shadow-purple-500/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex">
+                    <!-- Logo with gradient -->
+                    <div class="flex-shrink-0 flex items-center">
+                        <a href="{% url 'analytics:home' %}" class="text-2xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 dark:from-blue-400 dark:via-purple-400 dark:to-pink-400 bg-clip-text text-transparent hover:scale-105 transform transition-transform duration-200 flex items-center gap-2">
+                            <span class="text-3xl">📊</span>
+                            <span>Trading Journal</span>
+                        </a>
+                    </div>
+                    
+                    <!-- Navigation Links -->
+                    {% if user.is_authenticated %}
+                    <div class="hidden sm:ml-6 sm:flex sm:space-x-1">
+                        <a href="{% url 'analytics:dashboard' %}" 
+                           class="text-slate-700 dark:text-slate-300 hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-purple-500/10 dark:hover:from-blue-400/10 dark:hover:to-purple-400/10 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 hover:shadow-lg hover:shadow-blue-500/20">
+                            Dashboard
+                        </a>
+                        <a href="{% url 'trading_accounts:account_list' %}" 
+                           class="text-slate-700 dark:text-slate-300 hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-purple-500/10 dark:hover:from-blue-400/10 dark:hover:to-purple-400/10 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 hover:shadow-lg hover:shadow-blue-500/20">
+                            Accounts
+                        </a>
+                        <a href="{% url 'trades:trade_list' %}" 
+                           class="text-slate-700 dark:text-slate-300 hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-purple-500/10 dark:hover:from-blue-400/10 dark:hover:to-purple-400/10 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 hover:shadow-lg hover:shadow-blue-500/20">
+                            Trades
+                        </a>
+                        <a href="{% url 'observations:observation_list' %}" 
+                           class="text-slate-700 dark:text-slate-300 hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-purple-500/10 dark:hover:from-blue-400/10 dark:hover:to-purple-400/10 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 hover:shadow-lg hover:shadow-blue-500/20">
+                            Observations
+                        </a>
+                        <a href="{% url 'analytics:analytics' %}" 
+                           class="text-slate-700 dark:text-slate-300 hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-purple-500/10 dark:hover:from-blue-400/10 dark:hover:to-purple-400/10 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 hover:shadow-lg hover:shadow-blue-500/20">
+                            Analytics
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- User Menu -->
+                <div class="flex items-center">
+                    <!-- Mobile menu button -->
+                    <button id="mobile-menu-toggle" class="sm:hidden inline-flex items-center justify-center p-2 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 mr-2" aria-label="Open main menu">
+                        <svg id="mobile-menu-icon" class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                    {% if user.is_authenticated %}
+                    <div class="flex items-center space-x-3">
+                        <!-- Theme Toggle with animation -->
+                        <button id="theme-toggle" class="p-2 rounded-lg bg-slate-200/50 dark:bg-slate-700/50 hover:bg-gradient-to-r hover:from-blue-500/20 hover:to-purple-500/20 transition-all duration-200 hover:scale-110" title="Toggle theme">
+                            <svg id="theme-toggle-dark-icon" class="w-5 h-5 hidden text-slate-700 dark:text-slate-300" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                            </svg>
+                            <svg id="theme-toggle-light-icon" class="w-5 h-5 hidden text-slate-700 dark:text-slate-300" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path>
+                            </svg>
+                        </button>
+                        
+                        <!-- User avatar & name -->
+                        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-gradient-to-r from-blue-500/10 to-purple-500/10 dark:from-blue-400/10 dark:to-purple-400/10">
+                            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-sm font-bold">
+                                {{ user.username|first|upper }}
+                            </div>
+                            <span class="text-sm font-medium text-slate-700 dark:text-slate-300">{{ user.username }}</span>
+                        </div>
+                        
+                        <a href="{% url 'accounts:profile' %}" 
+                           class="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/50 dark:bg-slate-800/50 hover:bg-gradient-to-r hover:from-blue-500/20 hover:to-purple-500/20 text-slate-700 dark:text-slate-300 font-medium transition-all duration-200 hover:shadow-lg hover:shadow-blue-500/20">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                            </svg>
+                            Profile
+                        </a>
+                        <a href="{% url 'accounts:logout' %}" 
+                           class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white font-medium shadow-lg shadow-red-500/30 hover:shadow-xl hover:shadow-red-500/40 transition-all duration-200 hover:scale-105">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                            </svg>
+                            Logout
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="flex items-center space-x-3">
+                        <!-- Theme Toggle -->
+                        <button id="theme-toggle-guest" class="p-2 rounded-lg bg-slate-200/50 dark:bg-slate-700/50 hover:bg-gradient-to-r hover:from-blue-500/20 hover:to-purple-500/20 transition-all duration-200 hover:scale-110" title="Toggle theme">
+                            <svg class="w-5 h-5 text-slate-700 dark:text-slate-300" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                            </svg>
+                        </button>
+                        <a href="{% url 'accounts:login' %}" 
+                           class="text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 font-medium transition-colors">
+                            Login
+                        </a>
+                        <a href="{% url 'accounts:register' %}" 
+                           class="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium shadow-lg shadow-blue-500/30 hover:shadow-xl hover:shadow-blue-500/40 transition-all duration-200 hover:scale-105">
+                            Get Started
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            </svg>
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            <!-- Mobile menu panel with animation -->
+            <div id="mobile-menu-panel" class="sm:hidden hidden py-4 border-t border-white/20 dark:border-slate-700/50 animate-slide-down">
+                {% if user.is_authenticated %}
+                <div class="space-y-1">
+                    <a href="{% url 'analytics:dashboard' %}" class="block px-4 py-2.5 rounded-lg text-base font-medium text-slate-700 dark:text-slate-300 hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-purple-500/10 transition-all">Dashboard</a>
+                    <a href="{% url 'trading_accounts:account_list' %}" class="block px-4 py-2.5 rounded-lg text-base font-medium text-slate-700 dark:text-slate-300 hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-purple-500/10 transition-all">Accounts</a>
+                    <a href="{% url 'trades:trade_list' %}" class="block px-4 py-2.5 rounded-lg text-base font-medium text-slate-700 dark:text-slate-300 hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-purple-500/10 transition-all">Trades</a>
+                    <a href="{% url 'observations:observation_list' %}" class="block px-4 py-2.5 rounded-lg text-base font-medium text-slate-700 dark:text-slate-300 hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-purple-500/10 transition-all">Observations</a>
+                    <a href="{% url 'analytics:analytics' %}" class="block px-4 py-2.5 rounded-lg text-base font-medium text-slate-700 dark:text-slate-300 hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-purple-500/10 transition-all">Analytics</a>
+                    <div class="border-t border-slate-200 dark:border-slate-700 my-2"></div>
+                    <a href="{% url 'accounts:profile' %}" class="block px-4 py-2.5 rounded-lg text-base font-medium text-slate-700 dark:text-slate-300 hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-purple-500/10 transition-all">Profile</a>
+                    <a href="{% url 'accounts:logout' %}" class="block px-4 py-2.5 rounded-lg text-base font-medium bg-gradient-to-r from-red-500 to-pink-600 text-white hover:from-red-600 hover:to-pink-700 shadow-lg">Logout</a>
+                </div>
+                {% else %}
+                <div class="space-y-1">
+                    <a href="{% url 'accounts:login' %}" class="block px-4 py-2.5 rounded-lg text-base font-medium text-slate-700 dark:text-slate-300 hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-purple-500/10 transition-all">Login</a>
+                    <a href="{% url 'accounts:register' %}" class="block px-4 py-2.5 rounded-lg text-base font-medium bg-gradient-to-r from-blue-600 to-purple-600 text-white hover:from-blue-700 hover:to-purple-700 shadow-lg">Get Started</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Messages with premium styling -->
+    {% if messages %}
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+        {% for message in messages %}
+        <div class="rounded-xl p-4 mb-4 shadow-lg backdrop-blur animate-slide-down {% if message.tags == 'error' %}bg-gradient-to-r from-red-500/10 to-pink-500/10 border border-red-300/50 dark:border-red-700/50 text-red-800 dark:text-red-200{% elif message.tags == 'success' %}bg-gradient-to-r from-green-500/10 to-emerald-500/10 border border-green-300/50 dark:border-green-700/50 text-green-800 dark:text-green-200{% elif message.tags == 'warning' %}bg-gradient-to-r from-yellow-500/10 to-orange-500/10 border border-yellow-300/50 dark:border-yellow-700/50 text-yellow-800 dark:text-yellow-200{% else %}bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-blue-300/50 dark:border-blue-700/50 text-blue-800 dark:text-blue-200{% endif %}">
+            <div class="flex items-center gap-3">
+                <div class="flex-shrink-0">
+                    {% if message.tags == 'success' %}
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                    </svg>
+                    {% elif message.tags == 'error' %}
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                    </svg>
+                    {% else %}
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                    </svg>
+                    {% endif %}
+                </div>
+                <p class="font-medium">{{ message }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {% block content %}{% endblock %}
+    </main>
+    
+    <!-- Image Lightbox Modal -->
+    <div id="lightbox-modal" class="fixed inset-0 bg-black bg-opacity-90 z-50 hidden flex items-center justify-center">
+        <button id="lightbox-close" class="absolute top-4 right-4 text-white hover:text-gray-300 z-50">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+        
+        <button id="lightbox-prev" class="absolute left-4 top-1/2 transform -translate-y-1/2 text-white hover:text-gray-300 z-50">
+            <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+        </button>
+        
+        <button id="lightbox-next" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-white hover:text-gray-300 z-50">
+            <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+        </button>
+        
+        <div class="relative max-w-7xl max-h-screen p-4">
+            <img id="lightbox-image" src="" alt="" class="max-w-full max-h-[90vh] object-contain">
+            <div id="lightbox-caption" class="text-center text-white mt-4 text-lg"></div>
+            <div id="lightbox-counter" class="text-center text-gray-400 mt-2 text-sm"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Lightbox functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('lightbox-modal');
+            const image = document.getElementById('lightbox-image');
+            const caption = document.getElementById('lightbox-caption');
+            const counter = document.getElementById('lightbox-counter');
+            const closeBtn = document.getElementById('lightbox-close');
+            const prevBtn = document.getElementById('lightbox-prev');
+            const nextBtn = document.getElementById('lightbox-next');
+            
+            let currentImages = [];
+            let currentIndex = 0;
+            
+            // Initialize lightbox for all images with data-lightbox attribute
+            function initLightbox() {
+                const lightboxImages = document.querySelectorAll('[data-lightbox]');
+                
+                lightboxImages.forEach((img, index) => {
+                    img.style.cursor = 'pointer';
+                    img.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        
+                        // Get all images in the same gallery
+                        const gallery = img.getAttribute('data-lightbox');
+                        currentImages = Array.from(document.querySelectorAll(`[data-lightbox="${gallery}"]`));
+                        currentIndex = currentImages.indexOf(img);
+                        
+                        showImage(currentIndex);
+                        modal.classList.remove('hidden');
+                        document.body.style.overflow = 'hidden';
+                    });
+                });
+            }
+            
+            function showImage(index) {
+                if (index < 0) index = currentImages.length - 1;
+                if (index >= currentImages.length) index = 0;
+                
+                currentIndex = index;
+                const img = currentImages[index];
+                
+                image.src = img.src || img.getAttribute('href');
+                caption.textContent = img.getAttribute('data-caption') || img.alt || '';
+                counter.textContent = currentImages.length > 1 ? `${index + 1} / ${currentImages.length}` : '';
+                
+                // Show/hide navigation buttons
+                if (currentImages.length <= 1) {
+                    prevBtn.style.display = 'none';
+                    nextBtn.style.display = 'none';
+                } else {
+                    prevBtn.style.display = 'block';
+                    nextBtn.style.display = 'block';
+                }
+            }
+            
+            function closeLightbox() {
+                modal.classList.add('hidden');
+                document.body.style.overflow = '';
+            }
+            
+            // Event listeners
+            closeBtn.addEventListener('click', closeLightbox);
+            prevBtn.addEventListener('click', () => showImage(currentIndex - 1));
+            nextBtn.addEventListener('click', () => showImage(currentIndex + 1));
+            
+            // Click outside image to close
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    closeLightbox();
+                }
+            });
+            
+            // Keyboard navigation
+            document.addEventListener('keydown', function(e) {
+                if (!modal.classList.contains('hidden')) {
+                    if (e.key === 'Escape') closeLightbox();
+                    if (e.key === 'ArrowLeft') showImage(currentIndex - 1);
+                    if (e.key === 'ArrowRight') showImage(currentIndex + 1);
+                }
+            });
+            
+            // Initialize on page load
+            initLightbox();
+            
+            // Re-initialize when content changes (for dynamic content)
+            const observer = new MutationObserver(initLightbox);
+            observer.observe(document.body, { childList: true, subtree: true });
+        });
+    </script>
+    
+    <!-- Footer with premium design -->
+    <footer class="glass border-t border-white/20 dark:border-slate-700/50 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- Brand -->
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="text-3xl">📊</span>
+                        <span class="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-400 bg-clip-text text-transparent">Trading Journal</span>
+                    </div>
+                    <p class="text-slate-600 dark:text-slate-400 text-sm max-w-md">
+                        Professional trading journal platform to track, analyze, and improve your trading performance with advanced analytics and psychological insights.
+                    </p>
+                </div>
+                
+                <!-- Quick Links -->
+                <div>
+                    <h3 class="font-semibold text-slate-900 dark:text-slate-100 mb-3">Quick Links</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="{% url 'analytics:home' %}" class="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Home</a></li>
+                        {% if user.is_authenticated %}
+                        <li><a href="{% url 'analytics:dashboard' %}" class="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Dashboard</a></li>
+                        <li><a href="{% url 'analytics:analytics' %}" class="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Analytics</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+                
+                <!-- Resources -->
+                <div>
+                    <h3 class="font-semibold text-slate-900 dark:text-slate-100 mb-3">Resources</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Documentation</a></li>
+                        <li><a href="#" class="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Support</a></li>
+                        <li><a href="#" class="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Privacy Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-slate-200 dark:border-slate-700 mt-8 pt-6 text-center">
+                <p class="text-slate-600 dark:text-slate-400 text-sm">
+                    &copy; 2025 Trading Journal. Built with <span class="text-red-500">♥</span> using Django and Tailwind CSS.
+                </p>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // Mobile menu toggle
+        (function(){
+            const toggle = document.getElementById('mobile-menu-toggle');
+            const panel = document.getElementById('mobile-menu-panel');
+            if (toggle && panel) {
+                toggle.addEventListener('click', () => {
+                    panel.classList.toggle('hidden');
+                });
+            }
+        })();
+
+        // Theme toggle functionality
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+        const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+
+        // Show correct icon based on current theme
+        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            themeToggleLightIcon.classList.remove('hidden');
+        } else {
+            themeToggleDarkIcon.classList.remove('hidden');
+        }
+
+        // Toggle theme on button click
+        themeToggleBtn.addEventListener('click', function() {
+            // Toggle icons
+            themeToggleDarkIcon.classList.toggle('hidden');
+            themeToggleLightIcon.classList.toggle('hidden');
+
+            // Toggle theme
+            if (localStorage.getItem('color-theme')) {
+                if (localStorage.getItem('color-theme') === 'light') {
+                    document.documentElement.classList.add('dark');
+                    localStorage.setItem('color-theme', 'dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    localStorage.setItem('color-theme', 'light');
+                }
+            } else {
+                if (document.documentElement.classList.contains('dark')) {
+                    document.documentElement.classList.remove('dark');
+                    localStorage.setItem('color-theme', 'light');
+                } else {
+                    document.documentElement.classList.add('dark');
+                    localStorage.setItem('color-theme', 'dark');
+                }
+            }
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

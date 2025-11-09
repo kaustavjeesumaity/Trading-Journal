@@ -1,0 +1,329 @@
+{% extends 'base.html' %}
+
+{% block title %}Trades - Trading Journal{% endblock %}
+
+{% block content %}
+<div class="animate-slide-up">
+    <!-- Page Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+        <div>
+            <h1 class="text-4xl md:text-5xl font-bold mb-2 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+                Trading Activity
+            </h1>
+            <p class="text-lg text-slate-600 dark:text-slate-400">Track and analyze your trading performance</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+            <a href="{% url 'trades:export_csv' %}" 
+               class="bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white px-6 py-3 rounded-xl font-medium shadow-lg shadow-emerald-500/30 hover:shadow-xl hover:shadow-emerald-500/40 transition-all transform hover:scale-105 flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                Export CSV
+            </a>
+            <a href="{% url 'trades:trade_create' %}" 
+               class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-6 py-3 rounded-xl font-medium shadow-lg shadow-blue-500/30 hover:shadow-xl hover:shadow-blue-500/40 transition-all transform hover:scale-105 flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                </svg>
+                Add Trade
+            </a>
+        </div>
+    </div>
+
+    <!-- Advanced Filter Section -->
+    <div class="glass rounded-2xl p-6 border border-slate-200/50 dark:border-slate-700/50 mb-8 animate-slide-up" style="animation-delay: 100ms;">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-lg shadow-violet-500/30">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+                </svg>
+            </div>
+            <h2 class="text-2xl font-bold gradient-text">Smart Filters</h2>
+        </div>
+        <form method="get" action="{% url 'trades:trade_list' %}">
+            <div class="grid md:grid-cols-5 gap-4 mb-6">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                        </svg>
+                        Account
+                    </label>
+                    <select name="account" class="w-full px-4 py-2.5 bg-gradient-to-r from-slate-50 to-blue-50/30 dark:from-slate-700 dark:to-slate-600 border border-slate-300/50 dark:border-slate-600/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-slate-900 dark:text-slate-100 transition-all hover:border-blue-400/50">
+                        <option value="">All Accounts</option>
+                        {% for account in user.trading_accounts.all %}
+                        <option value="{{ account.id }}" {% if request.GET.account == account.id|stringformat:"s" %}selected{% endif %}>{{ account.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                        </svg>
+                        Symbol
+                    </label>
+                    <select name="symbol" class="w-full px-4 py-2.5 bg-gradient-to-r from-slate-50 to-purple-50/30 dark:from-slate-700 dark:to-slate-600 border border-slate-300/50 dark:border-slate-600/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-slate-900 dark:text-slate-100 transition-all hover:border-purple-400/50">
+                        <option value="">All Symbols</option>
+                        <option value="EURUSD" {% if request.GET.symbol == "EURUSD" %}selected{% endif %}>EUR/USD</option>
+                        <option value="GBPUSD" {% if request.GET.symbol == "GBPUSD" %}selected{% endif %}>GBP/USD</option>
+                        <option value="USDJPY" {% if request.GET.symbol == "USDJPY" %}selected{% endif %}>USD/JPY</option>
+                        <option value="USDCHF" {% if request.GET.symbol == "USDCHF" %}selected{% endif %}>USD/CHF</option>
+                        <option value="AUDUSD" {% if request.GET.symbol == "AUDUSD" %}selected{% endif %}>AUD/USD</option>
+                        <option value="USDCAD" {% if request.GET.symbol == "USDCAD" %}selected{% endif %}>USD/CAD</option>
+                        <option value="XAUUSD" {% if request.GET.symbol == "XAUUSD" %}selected{% endif %}>XAU/USD (Gold)</option>
+                        <option value="BTCUSD" {% if request.GET.symbol == "BTCUSD" %}selected{% endif %}>BTC/USD</option>
+                        <option value="ETHUSD" {% if request.GET.symbol == "ETHUSD" %}selected{% endif %}>ETH/USD</option>
+                        <option value="US30" {% if request.GET.symbol == "US30" %}selected{% endif %}>US30</option>
+                        <option value="US100" {% if request.GET.symbol == "US100" %}selected{% endif %}>US100</option>
+                        <option value="US500" {% if request.GET.symbol == "US500" %}selected{% endif %}>US500</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
+                        </svg>
+                        Direction
+                    </label>
+                    <select name="direction" class="w-full px-4 py-2.5 bg-gradient-to-r from-slate-50 to-pink-50/30 dark:from-slate-700 dark:to-slate-600 border border-slate-300/50 dark:border-slate-600/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent text-slate-900 dark:text-slate-100 transition-all hover:border-pink-400/50">
+                        <option value="">All</option>
+                        <option value="LONG" {% if request.GET.direction == "LONG" %}selected{% endif %}>Long</option>
+                        <option value="SHORT" {% if request.GET.direction == "SHORT" %}selected{% endif %}>Short</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Status
+                    </label>
+                    <select name="status" class="w-full px-4 py-2.5 bg-gradient-to-r from-slate-50 to-cyan-50/30 dark:from-slate-700 dark:to-slate-600 border border-slate-300/50 dark:border-slate-600/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent text-slate-900 dark:text-slate-100 transition-all hover:border-cyan-400/50">
+                        <option value="">All</option>
+                        <option value="OPEN" {% if request.GET.status == "OPEN" %}selected{% endif %}>Open</option>
+                        <option value="CLOSED" {% if request.GET.status == "CLOSED" %}selected{% endif %}>Closed</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        Date Range
+                    </label>
+                    <select name="period" class="w-full px-4 py-2.5 bg-gradient-to-r from-slate-50 to-amber-50/30 dark:from-slate-700 dark:to-slate-600 border border-slate-300/50 dark:border-slate-600/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent text-slate-900 dark:text-slate-100 transition-all hover:border-amber-400/50">
+                        <option value="" {% if not request.GET.period %}selected{% endif %}>All Time</option>
+                        <option value="today" {% if request.GET.period == "today" %}selected{% endif %}>Today</option>
+                        <option value="7" {% if request.GET.period == "7" %}selected{% endif %}>Last 7 Days</option>
+                        <option value="30" {% if request.GET.period == "30" %}selected{% endif %}>Last 30 Days</option>
+                        <option value="90" {% if request.GET.period == "90" %}selected{% endif %}>Last 90 Days</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="flex justify-end gap-3">
+                <a href="{% url 'trades:trade_list' %}" 
+                   class="px-6 py-2.5 bg-gradient-to-r from-slate-100 to-slate-200 dark:from-slate-700 dark:to-slate-600 hover:from-slate-200 hover:to-slate-300 dark:hover:from-slate-600 dark:hover:to-slate-500 text-slate-700 dark:text-slate-200 rounded-xl font-medium transition-all transform hover:scale-105 shadow-sm hover:shadow-md flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                    Clear
+                </a>
+                <button type="submit" 
+                        class="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-xl font-medium shadow-lg shadow-blue-500/30 hover:shadow-xl hover:shadow-blue-500/40 transition-all transform hover:scale-105 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    Apply Filters
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Performance Stats -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8 animate-slide-up" style="animation-delay: 200ms;">
+        <div class="glass rounded-2xl p-6 border border-slate-200/50 dark:border-slate-700/50 relative overflow-hidden group hover:border-blue-500/50 transition-all">
+            <div class="absolute -top-1 -right-1 w-20 h-20 bg-blue-500/10 rounded-full blur-2xl group-hover:bg-blue-500/20 transition-colors"></div>
+            <div class="relative">
+                <p class="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-2">Total Trades</p>
+                <p class="text-4xl font-bold bg-gradient-to-br from-blue-500 to-blue-700 bg-clip-text text-transparent">{{ trades.count }}</p>
+            </div>
+        </div>
+        
+        <div class="glass rounded-2xl p-6 border border-slate-200/50 dark:border-slate-700/50 relative overflow-hidden group hover:border-cyan-500/50 transition-all">
+            <div class="absolute -top-1 -right-1 w-20 h-20 bg-cyan-500/10 rounded-full blur-2xl group-hover:bg-cyan-500/20 transition-colors"></div>
+            <div class="relative">
+                <p class="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-2">Open Positions</p>
+                <p class="text-4xl font-bold bg-gradient-to-br from-cyan-500 to-cyan-700 bg-clip-text text-transparent">{{ open_trades_count }}</p>
+            </div>
+        </div>
+        
+        <div class="glass rounded-2xl p-6 border border-slate-200/50 dark:border-slate-700/50 relative overflow-hidden group hover:border-green-500/50 transition-all">
+            <div class="absolute -top-1 -right-1 w-20 h-20 bg-green-500/10 rounded-full blur-2xl group-hover:bg-green-500/20 transition-colors"></div>
+            <div class="relative">
+                <p class="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-2">Closed Trades</p>
+                <p class="text-4xl font-bold bg-gradient-to-br from-green-500 to-green-700 bg-clip-text text-transparent">{{ closed_trades_count }}</p>
+            </div>
+        </div>
+        
+        <div class="glass rounded-2xl p-6 border border-slate-200/50 dark:border-slate-700/50 relative overflow-hidden group hover:border-emerald-500/50 transition-all">
+            <div class="absolute -top-1 -right-1 w-20 h-20 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-500/20 transition-colors"></div>
+            <div class="relative">
+                <p class="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-2">Win Rate</p>
+                <p class="text-4xl font-bold bg-gradient-to-br from-emerald-500 to-emerald-700 bg-clip-text text-transparent">{{ win_rate }}%</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trades Table -->
+    {% if trades %}
+    <div class="glass rounded-2xl border border-slate-200/50 dark:border-slate-700/50 overflow-hidden animate-slide-up" style="animation-delay: 300ms;">
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="border-b border-slate-200/50 dark:border-slate-700/50 bg-gradient-to-r from-slate-50/50 to-blue-50/30 dark:from-slate-800/50 dark:to-slate-700/30">
+                        <th class="text-left py-4 px-6 text-slate-700 dark:text-slate-300 font-bold text-sm">Entry Date</th>
+                        <th class="text-left py-4 px-6 text-slate-700 dark:text-slate-300 font-bold text-sm">Symbol</th>
+                        <th class="text-left py-4 px-6 text-slate-700 dark:text-slate-300 font-bold text-sm">Account</th>
+                        <th class="text-center py-4 px-6 text-slate-700 dark:text-slate-300 font-bold text-sm">Direction</th>
+                        <th class="text-right py-4 px-6 text-slate-700 dark:text-slate-300 font-bold text-sm">Size</th>
+                        <th class="text-right py-4 px-6 text-slate-700 dark:text-slate-300 font-bold text-sm">Entry</th>
+                        <th class="text-right py-4 px-6 text-slate-700 dark:text-slate-300 font-bold text-sm">Exit</th>
+                        <th class="text-right py-4 px-6 text-slate-700 dark:text-slate-300 font-bold text-sm">P/L</th>
+                        <th class="text-center py-4 px-6 text-slate-700 dark:text-slate-300 font-bold text-sm">Status</th>
+                        <th class="text-center py-4 px-6 text-slate-700 dark:text-slate-300 font-bold text-sm">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for trade in trades %}
+                    <tr class="border-b border-slate-200/30 dark:border-slate-700/30 hover:bg-gradient-to-r hover:from-blue-50/30 hover:to-purple-50/20 dark:hover:from-slate-700/30 dark:hover:to-slate-600/20 transition-all group">
+                        <td class="py-4 px-6">
+                            <div class="flex items-center gap-2">
+                                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500/20 to-purple-500/20 flex items-center justify-center text-xs font-bold text-blue-600 dark:text-blue-400">
+                                    {{ trade.entry_date|date:"d" }}
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-slate-900 dark:text-slate-100">{{ trade.entry_date|date:"M d, Y" }}</p>
+                                    <p class="text-xs text-slate-600 dark:text-slate-400">{{ trade.entry_date|date:"H:i" }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-4 px-6">
+                            <p class="font-bold text-lg bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">{{ trade.symbol }}</p>
+                        </td>
+                        <td class="py-4 px-6">
+                            <p class="text-sm font-medium text-slate-700 dark:text-slate-300">{{ trade.account.name }}</p>
+                        </td>
+                        <td class="text-center py-4 px-6">
+                            <span class="px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1
+                                {% if trade.direction == 'LONG' %}bg-gradient-to-r from-green-500/20 to-emerald-600/20 text-green-600 dark:text-green-400 border border-green-500/30
+                                {% else %}bg-gradient-to-r from-red-500/20 to-pink-600/20 text-red-600 dark:text-red-400 border border-red-500/30{% endif %}">
+                                {% if trade.direction == 'LONG' %}
+                                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M5.293 7.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L6.707 7.707a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+                                </svg>
+                                {% else %}
+                                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M14.707 12.293a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 111.414-1.414L9 14.586V3a1 1 0 012 0v11.586l2.293-2.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                </svg>
+                                {% endif %}
+                                {{ trade.direction }}
+                            </span>
+                        </td>
+                        <td class="text-right py-4 px-6 font-semibold text-slate-700 dark:text-slate-300">{{ trade.position_size }}</td>
+                        <td class="text-right py-4 px-6 font-semibold text-slate-700 dark:text-slate-300">{{ trade.entry_price }}</td>
+                        <td class="text-right py-4 px-6 font-semibold text-slate-700 dark:text-slate-300">{{ trade.exit_price|default:"-" }}</td>
+                        <td class="text-right py-4 px-6">
+                            <p class="font-bold text-lg flex items-center justify-end gap-1 {% if trade.net_profit_loss >= 0 %}text-green-600 dark:text-green-400{% elif trade.net_profit_loss < 0 %}text-red-600 dark:text-red-400{% else %}text-slate-400{% endif %}">
+                                {% if trade.net_profit_loss %}
+                                    {% if trade.net_profit_loss >= 0 %}
+                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M5.293 7.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L6.707 7.707a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+                                    </svg>
+                                    {% else %}
+                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M14.707 12.293a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 111.414-1.414L9 14.586V3a1 1 0 012 0v11.586l2.293-2.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                    </svg>
+                                    {% endif %}
+                                    ${{ trade.net_profit_loss|floatformat:2 }}
+                                {% else %}-{% endif %}
+                            </p>
+                        </td>
+                        <td class="text-center py-4 px-6">
+                            <span class="px-3 py-1.5 rounded-lg text-xs font-bold
+                                {% if trade.status == 'OPEN' %}bg-gradient-to-r from-blue-500/20 to-cyan-600/20 text-blue-600 dark:text-blue-400 border border-blue-500/30
+                                {% else %}bg-gradient-to-r from-slate-500/20 to-slate-600/20 text-slate-600 dark:text-slate-400 border border-slate-500/30{% endif %}">
+                                {{ trade.status }}
+                            </span>
+                        </td>
+                        <td class="text-center py-4 px-6">
+                            <div class="flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <a href="{% url 'trades:trade_detail' trade.pk %}" 
+                                   class="p-2 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/20 transition-all transform hover:scale-110" title="View">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    </svg>
+                                </a>
+                                <a href="{% url 'trades:trade_edit' trade.pk %}" 
+                                   class="p-2 rounded-lg bg-green-500/10 text-green-600 dark:text-green-400 hover:bg-green-500/20 transition-all transform hover:scale-110" title="Edit">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                    </svg>
+                                </a>
+                                <a href="{% url 'trades:trade_delete' trade.pk %}" 
+                                   class="p-2 rounded-lg bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-500/20 transition-all transform hover:scale-110" title="Delete">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                    </svg>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- Empty State -->
+    <div class="glass rounded-2xl p-12 border border-slate-200/50 dark:border-slate-700/50 text-center relative overflow-hidden">
+        <div class="absolute inset-0 opacity-5">
+            <svg class="w-full h-full" viewBox="0 0 100 100">
+                <pattern id="empty-trade-pattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+                    <circle cx="2" cy="2" r="1" fill="currentColor"/>
+                </pattern>
+                <rect width="100" height="100" fill="url(#empty-trade-pattern)"/>
+            </svg>
+        </div>
+        
+        <div class="relative animate-fade-in">
+            <div class="w-32 h-32 mx-auto mb-6 rounded-3xl bg-gradient-to-br from-blue-500/20 via-purple-500/20 to-pink-500/20 flex items-center justify-center backdrop-blur-sm border border-blue-500/30">
+                <svg class="w-16 h-16 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 00-2-2m0 0h6m-6 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                </svg>
+            </div>
+            <h2 class="text-3xl font-bold mb-4 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+                No Trades Yet
+            </h2>
+            <p class="text-lg text-slate-600 dark:text-slate-400 mb-8 max-w-md mx-auto">
+                Start building your trading history by recording your first trade. Track entries, exits, and analyze your performance.
+            </p>
+            <a href="{% url 'trades:trade_create' %}" 
+               class="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 rounded-xl font-medium shadow-lg shadow-blue-500/30 hover:shadow-xl hover:shadow-blue-500/40 transition-all transform hover:scale-105">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                </svg>
+                Add Your First Trade
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

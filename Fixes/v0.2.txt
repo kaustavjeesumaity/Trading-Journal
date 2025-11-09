@@ -1,0 +1,7 @@
+1. Only darkmode is now supported. The light mode option is not working, when clicked on switching to light mode, nothing happens. Also redesign the UI for better user experience.
+2. I added a trade short trade but for that the P&L is not showing.
+3. SYMBOL should be list instead of text input in Add Trades.
+4. In the http://127.0.0.1:8000/trades/ page Win Rate is not showing.
+5. TypeError at /analytics/
+unsupported operand type(s) for -: 'float' and 'decimal.Decimal' in the /analytics/ page.
+6. In the filter section of http://127.0.0.1:8000/trades/ there is no filter button. also Symbol should be a dropdown instead of text input..

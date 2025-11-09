@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if observation %}Edit Observation{% else %}New Observation{% endif %} - Trading Journal{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 animate-fade-in">
+    <div class="max-w-4xl mx-auto">
+        <div class="mb-8">
+            <a href="{% url 'observations:observation_list' %}" class="text-blue-400 hover:text-blue-300 flex items-center mb-4 transition-colors">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                </svg>
+                Back to Observations
+            </a>
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-3">
+                <span class="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+                    {% if observation %}✏️ Edit Observation{% else %}📝 New Market Observation{% endif %}
+                </span>
+            </h1>
+            <p class="text-lg text-slate-600 dark:text-slate-400">Document your market insights, emotions, and trading psychology</p>
+        </div>
+
+        <form method="post" class="glass rounded-2xl p-8 animate-slide-up">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+            <div class="bg-gradient-to-r from-red-900/30 to-pink-900/30 border-2 border-red-500/50 text-red-300 px-6 py-4 rounded-xl mb-6 animate-scale-in">
+                <p class="font-semibold mb-2 flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Please correct the following errors:
+                </p>
+                <ul class="list-disc list-inside space-y-1">
+                    {% for field, errors in form.errors.items %}
+                        {% for error in errors %}
+                        <li class="text-sm">{{ field }}: {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <!-- Title -->
+            <div class="mb-6">
+                <label class="flex items-center space-x-2 text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
+                    <div class="w-5 h-5 rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white text-xs">
+                        📋
+                    </div>
+                    <span>Title <span class="text-red-400">*</span></span>
+                </label>
+                <input type="text" name="title" value="{{ observation.title|default:'' }}" required
+                       placeholder="e.g., EUR/USD Breakout Pattern, Pre-NFP Market Analysis"
+                       class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700
+                              bg-gradient-to-br from-blue-50 via-white to-purple-50 
+                              dark:from-slate-800 dark:via-slate-900 dark:to-slate-800
+                              text-slate-700 dark:text-slate-300
+                              focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 
+                              focus:border-blue-500 dark:focus:border-blue-400
+                              transition-all duration-200">
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6 mb-6">
+                <!-- Date -->
+                <div>
+                    <label class="flex items-center space-x-2 text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
+                        <div class="w-5 h-5 rounded-lg bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center text-white text-xs">
+                            📅
+                        </div>
+                        <span>Date <span class="text-red-400">*</span></span>
+                    </label>
+                    <input type="datetime-local" name="date" 
+                           value="{% if observation %}{{ observation.date|date:'Y-m-d\TH:i' }}{% endif %}" required
+                           class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700
+                                  bg-gradient-to-br from-green-50 via-white to-emerald-50 
+                                  dark:from-slate-800 dark:via-slate-900 dark:to-slate-800
+                                  text-slate-700 dark:text-slate-300
+                                  focus:ring-2 focus:ring-green-500 dark:focus:ring-green-400 
+                                  focus:border-green-500 dark:focus:border-green-400
+                                  transition-all duration-200">
+                </div>
+
+                <!-- Emotion -->
+                <div>
+                    <label class="flex items-center space-x-2 text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
+                        <div class="w-5 h-5 rounded-lg bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center text-white text-xs">
+                            😊
+                        </div>
+                        <span>Emotional State <span class="text-red-400">*</span></span>
+                    </label>
+                    <select name="emotion" required
+                            class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700
+                                   bg-gradient-to-br from-amber-50 via-white to-orange-50 
+                                   dark:from-slate-800 dark:via-slate-900 dark:to-slate-800
+                                   text-slate-700 dark:text-slate-300
+                                   focus:ring-2 focus:ring-amber-500 dark:focus:ring-amber-400 
+                                   focus:border-amber-500 dark:focus:border-amber-400
+                                   transition-all duration-200">
+                    <option value="">Select your emotion...</option>
+                    <option value="Confident" {% if observation and observation.emotion == 'Confident' %}selected{% endif %}>😎 Confident</option>
+                    <option value="Anxious" {% if observation and observation.emotion == 'Anxious' %}selected{% endif %}>😰 Anxious</option>
+                    <option value="Greedy" {% if observation and observation.emotion == 'Greedy' %}selected{% endif %}>🤑 Greedy</option>
+                    <option value="Fearful" {% if observation and observation.emotion == 'Fearful' %}selected{% endif %}>😨 Fearful</option>
+                    <option value="Disciplined" {% if observation and observation.emotion == 'Disciplined' %}selected{% endif %}>🎯 Disciplined</option>
+                    <option value="Impulsive" {% if observation and observation.emotion == 'Impulsive' %}selected{% endif %}>⚡ Impulsive</option>
+                    <option value="Calm" {% if observation and observation.emotion == 'Calm' %}selected{% endif %}>😌 Calm</option>
+                    <option value="Frustrated" {% if observation and observation.emotion == 'Frustrated' %}selected{% endif %}>😤 Frustrated</option>
+                    <option value="Excited" {% if observation and observation.emotion == 'Excited' %}selected{% endif %}>🎉 Excited</option>
+                    <option value="Overwhelmed" {% if observation and observation.emotion == 'Overwhelmed' %}selected{% endif %}>😵 Overwhelmed</option>
+                    <option value="Focused" {% if observation and observation.emotion == 'Focused' %}selected{% endif %}>🔍 Focused</option>
+                    <option value="Neutral" {% if observation and observation.emotion == 'Neutral' %}selected{% endif %}>😐 Neutral</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="mb-6">
+            <label class="flex items-center space-x-2 text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
+                <div class="w-5 h-5 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white text-xs">
+                    ✍️
+                </div>
+                <span>Observation Content <span class="text-red-400">*</span></span>
+            </label>
+            <textarea name="content" rows="8" required
+                      placeholder="Describe what you observed in the market, your thought process, patterns you noticed, psychological factors, or lessons learned..."
+                      class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700
+                             bg-gradient-to-br from-purple-50 via-white to-pink-50 
+                             dark:from-slate-800 dark:via-slate-900 dark:to-slate-800
+                             text-slate-700 dark:text-slate-300
+                             focus:ring-2 focus:ring-purple-500 dark:focus:ring-purple-400 
+                             focus:border-purple-500 dark:focus:border-purple-400
+                             transition-all duration-200">{{ observation.content|default:'' }}</textarea>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 flex items-center">
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                Be detailed and specific. This will help you learn from your experiences.
+            </p>
+        </div>
+
+        <!-- Tags -->
+        <div class="mb-6">
+            <label class="flex items-center space-x-2 text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
+                <div class="w-5 h-5 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center text-white text-xs">
+                    🏷️
+                </div>
+                <span>Tags</span>
+            </label>
+            <input type="text" name="tags" value="{{ observation.tags|default:'' }}"
+                   placeholder="e.g., breakout support-resistance NFP fibonacci"
+                   class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700
+                          bg-gradient-to-br from-cyan-50 via-white to-blue-50 
+                          dark:from-slate-800 dark:via-slate-900 dark:to-slate-800
+                          text-slate-700 dark:text-slate-300
+                          focus:ring-2 focus:ring-cyan-500 dark:focus:ring-cyan-400 
+                          focus:border-cyan-500 dark:focus:border-cyan-400
+                          transition-all duration-200">
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 flex items-center">
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                </svg>
+                Separate tags with spaces (e.g., "trend reversal risk-management")
+            </p>
+        </div>
+
+        <!-- Link to Trade (Optional) -->
+        <div class="mb-6">
+            <label class="flex items-center space-x-2 text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
+                <div class="w-5 h-5 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white text-xs">
+                    🔗
+                </div>
+                <span>Link to Trade (Optional)</span>
+            </label>
+            <select name="trade"
+                    class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700
+                           bg-gradient-to-br from-indigo-50 via-white to-purple-50 
+                           dark:from-slate-800 dark:via-slate-900 dark:to-slate-800
+                           text-slate-700 dark:text-slate-300
+                           focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 
+                           focus:border-indigo-500 dark:focus:border-indigo-400
+                           transition-all duration-200">
+                <option value="">No trade linked</option>
+                {% for trade in user.trades.all|slice:":50" %}
+                <option value="{{ trade.id }}" {% if observation and observation.trade and observation.trade.id == trade.id %}selected{% endif %}>
+                    {{ trade.symbol }} - {{ trade.entry_date|date:"M d, Y" }} ({{ trade.direction }})
+                </option>
+                {% endfor %}
+            </select>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 flex items-center">
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+                Associate this observation with a specific trade for better context
+            </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center justify-end space-x-4 pt-6 border-t-2 border-slate-200 dark:border-slate-700">
+            <a href="{% url 'observations:observation_list' %}" 
+               class="px-6 py-3 rounded-xl font-semibold text-slate-700 dark:text-slate-300
+                      bg-gradient-to-r from-slate-100 to-slate-200 dark:from-slate-700 dark:to-slate-600
+                      hover:from-slate-200 hover:to-slate-300 dark:hover:from-slate-600 dark:hover:to-slate-500
+                      focus:ring-2 focus:ring-slate-500 focus:ring-offset-2
+                      shadow-lg shadow-slate-500/30
+                      transform hover:scale-105 active:scale-95
+                      transition-all duration-200
+                      flex items-center space-x-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+                <span>Cancel</span>
+            </a>
+            <button type="submit" 
+                    class="px-8 py-3 rounded-xl font-semibold text-white
+                           bg-gradient-to-r from-blue-600 via-purple-600 to-blue-600 
+                           hover:from-blue-700 hover:via-purple-700 hover:to-blue-700
+                           focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
+                           shadow-lg shadow-blue-500/30
+                           transform hover:scale-105 active:scale-95
+                           transition-all duration-200
+                           flex items-center space-x-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span>{% if observation %}Update Observation{% else %}Create Observation{% endif %}</span>
+            </button>
+        </div>
+    </form>
+
+    <!-- Help Section -->
+    <div class="glass rounded-2xl p-6 mt-8 border-2 border-blue-500/30 animate-slide-up" style="animation-delay: 0.2s;">
+        <h3 class="font-bold text-xl mb-4 flex items-center">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center mr-3">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
+            <span class="bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">
+                Tips for Effective Observations
+            </span>
+        </h3>
+        <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-3">
+            <li class="flex items-start">
+                <span class="text-green-500 mr-2 font-bold">✓</span>
+                <span><strong>Document emotions honestly</strong> - it's key to understanding your trading psychology</span>
+            </li>
+            <li class="flex items-start">
+                <span class="text-green-500 mr-2 font-bold">✓</span>
+                <span><strong>Include market conditions</strong> - time of day, relevant news events</span>
+            </li>
+            <li class="flex items-start">
+                <span class="text-green-500 mr-2 font-bold">✓</span>
+                <span><strong>Note patterns</strong> you're seeing and how you're interpreting them</span>
+            </li>
+            <li class="flex items-start">
+                <span class="text-green-500 mr-2 font-bold">✓</span>
+                <span><strong>Record mistakes</strong> and lessons learned - these are your most valuable insights</span>
+            </li>
+            <li class="flex items-start">
+                <span class="text-green-500 mr-2 font-bold">✓</span>
+                <span><strong>Use tags</strong> to categorize observations for easy searching later</span>
+            </li>
+            <li class="flex items-start">
+                <span class="text-green-500 mr-2 font-bold">✓</span>
+                <span><strong>Link to trades</strong> when applicable to see how observations affected decisions</span>
+            </li>
+        </ul>
+    </div>
+</div>
+</div>
+{% endblock %}

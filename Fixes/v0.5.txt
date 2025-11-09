@@ -1,0 +1,7 @@
+Dark Theme Issues
+1. In observations/ Trades/ analytics page, dropdown items text color is not visible in dark mode. Please fix the CSS to ensure dropdown items are readable in dark mode.
+2. In the observations/ Trades/ analytics/ events forms, the input fields/ dropdown background/ text color is not displaying correctly in dark mode. Please adjust the CSS to ensure input fields have appropriate background colors in dark mode.
+
+Other Issues
+1. In the Add Trade form, the 'symbol' field is still a text input. Please change it to a dropdown list with common trading symbols to enhance user experience. May be you need to check <input type="text" name="symbol" value="{{ trade.symbol|default:'' }}" required line in trade_form.html. I want it this field such that user can search from dropdown list of common trading symbols.
+2. There is some syntax error in account_list.html at line <div class="glass rounded-2xl p-6 border border-slate-200/50 dark:border-slate-700/50 hover:border-blue-500/50 transition-all group relative overflow-hidden animate-slide-up" style="animation-delay: {{ forloop.counter|add:100 }}ms;"> Please fix the syntax error to ensure the page renders correctly.

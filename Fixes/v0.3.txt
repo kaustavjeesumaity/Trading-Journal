@@ -1,0 +1,8 @@
+1. I want toggle between dark and light mode to be functional again. Please fix the dark mode toggle so that clicking it switches between dark and light modes as intended.
+2. symbol is still input text in Add Trade form. Please change it to a dropdown list with common trading symbols.
+3. There is no filter button in observation page. Please add a filter button to apply the selected filters.
+4. still getting TypeError at /analytics/ page. Please fix the TypeError related to unsupported operand types in the /analytics/ page calculations
+TypeError at /analytics/
+unsupported operand type(s) for -: 'float' and 'decimal.Decimal'
+ File "C:\Users\kaust\OneDrive\Documents\Repos\Trading Journal\analytics\utils.py", line 148, in <genexpr>
+    variance = sum((float(r) - float(avg_return)) ** 2 for r in returns) / len(returns)

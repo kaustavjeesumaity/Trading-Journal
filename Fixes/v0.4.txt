@@ -1,0 +1,6 @@
+1. UI Fix required for light mode. The girds back ground color in light mode is not displaying correctly. Please adjust the CSS to ensure the grid background appears as intended in light mode.
+2. In the Add Trade form, the 'symbol' field is still a text input. Please change it to a dropdown list with common trading symbols to enhance user experience.
+3. In the profile page Theme  "Dark mode is permanently enabled for optimal trading experience" is displaying even when the user switches to light mode. Please fix this so that the message accurately reflects the current theme setting.
+4. In the Profile page Edit Profile and Change Password button doesn't work. Please ensure that both buttons are functional and lead to the appropriate forms when clicked.
+5. When a user comes first time to the web application. User is shown only dark mode even if the user has not selected any theme preference. the button to toggle between dark and light mode is also not visible to them. Please set the default theme to light mode for first-time users and ensure the toggle button is visible.
+6. On the login page Forgot Password link is not working. Please fix the Forgot Password link so that it redirects users to the password recovery page.

@@ -1,0 +1,266 @@
+{% extends 'base.html' %}
+
+{% block title %}Trading Journal - Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section with animated gradient -->
+<div class="relative overflow-hidden">
+    <!-- Animated background gradient -->
+    <div class="absolute inset-0 bg-gradient-to-br from-blue-500/20 via-purple-500/20 to-pink-500/20 dark:from-blue-900/30 dark:via-purple-900/30 dark:to-pink-900/30 animate-pulse-slow"></div>
+    
+    <!-- Floating shapes -->
+    <div class="absolute top-20 left-10 w-72 h-72 bg-blue-500/10 rounded-full blur-3xl animate-pulse-slow"></div>
+    <div class="absolute bottom-20 right-10 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse-slow" style="animation-delay: 1s;"></div>
+    
+    <div class="relative text-center py-20 md:py-32">
+        <div class="inline-block mb-6 px-4 py-2 rounded-full bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-blue-500/20 dark:border-purple-500/20 backdrop-blur">
+            <span class="text-sm font-medium bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-400 bg-clip-text text-transparent">
+                ✨ The Future of Trading Analytics
+            </span>
+        </div>
+        
+        <h1 class="text-5xl md:text-7xl font-bold mb-6 animate-slide-up">
+            <span class="bg-gradient-to-r from-slate-900 via-blue-900 to-purple-900 dark:from-white dark:via-blue-100 dark:to-purple-100 bg-clip-text text-transparent">
+                Master Your Trading
+            </span>
+            <br>
+            <span class="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+                Psychology & Performance
+            </span>
+        </h1>
+        
+        <p class="text-xl md:text-2xl text-slate-600 dark:text-slate-400 mb-12 max-w-3xl mx-auto leading-relaxed animate-slide-up" style="animation-delay: 0.1s;">
+            Track trades, analyze performance, and develop winning strategies with our comprehensive platform designed for serious traders.
+        </p>
+        
+        {% if not user.is_authenticated %}
+        <div class="flex flex-col sm:flex-row gap-4 justify-center items-center animate-slide-up" style="animation-delay: 0.2s;">
+            <a href="{% url 'accounts:register' %}" 
+               class="group inline-flex items-center gap-3 px-8 py-4 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white text-lg font-semibold shadow-2xl shadow-blue-500/30 hover:shadow-blue-500/50 transition-all duration-300 hover:scale-105">
+                <span>Start Free Trial</span>
+                <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
+            </a>
+            <a href="{% url 'accounts:login' %}" 
+               class="inline-flex items-center gap-3 px-8 py-4 rounded-xl bg-white/50 dark:bg-slate-800/50 backdrop-blur hover:bg-white/80 dark:hover:bg-slate-800/80 text-slate-900 dark:text-white text-lg font-semibold border border-slate-200 dark:border-slate-700 hover:border-blue-500 dark:hover:border-purple-500 transition-all duration-300 hover:scale-105">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+                </svg>
+                <span>Sign In</span>
+            </a>
+        </div>
+        {% else %}
+        <a href="{% url 'analytics:dashboard' %}" 
+           class="inline-flex items-center gap-3 px-8 py-4 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white text-lg font-semibold shadow-2xl shadow-blue-500/30 hover:shadow-blue-500/50 transition-all duration-300 hover:scale-105 animate-slide-up" style="animation-delay: 0.2s;">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 00-2-2m0 0h6m-6 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+            <span>Go to Dashboard</span>
+        </a>
+        {% endif %}
+        
+        <!-- Stats showcase -->
+        <div class="grid grid-cols-3 gap-8 mt-16 max-w-3xl mx-auto animate-fade-in" style="animation-delay: 0.4s;">
+            <div class="text-center">
+                <div class="text-3xl md:text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2">10K+</div>
+                <div class="text-sm text-slate-600 dark:text-slate-400">Active Traders</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl md:text-4xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-2">500K+</div>
+                <div class="text-sm text-slate-600 dark:text-slate-400">Trades Tracked</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl md:text-4xl font-bold bg-gradient-to-r from-pink-600 to-blue-600 bg-clip-text text-transparent mb-2">99.9%</div>
+                <div class="text-sm text-slate-600 dark:text-slate-400">Uptime</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Grid with premium cards -->
+
+<div class="py-20">
+    <div class="text-center mb-16">
+        <h2 class="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
+            Everything You Need to Excel
+        </h2>
+        <p class="text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+            Powerful features designed to transform your trading journey
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+        <!-- Feature Card 1 -->
+        <div class="group relative">
+            <div class="absolute -inset-0.5 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl opacity-0 group-hover:opacity-100 blur transition duration-500"></div>
+            <div class="relative bg-white dark:bg-slate-800 rounded-2xl p-8 border border-slate-200 dark:border-slate-700 hover:border-transparent transition-all duration-300 transform hover:-translate-y-1">
+                <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center mb-6 shadow-lg shadow-blue-500/30 group-hover:shadow-xl group-hover:shadow-blue-500/50 transition-all duration-300 group-hover:scale-110">
+                    <span class="text-3xl">📊</span>
+                </div>
+                <h3 class="text-2xl font-bold mb-3 text-slate-900 dark:text-slate-100">Track Your Trades</h3>
+                <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+                    Record every detail with precision - entries, exits, risk management, and execution quality. Never miss a data point.
+                </p>
+                <div class="mt-6 flex items-center text-blue-600 dark:text-blue-400 font-medium group-hover:gap-2 transition-all">
+                    <span>Learn more</span>
+                    <svg class="w-5 h-5 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feature Card 2 -->
+        <div class="group relative">
+            <div class="absolute -inset-0.5 bg-gradient-to-r from-purple-500 to-pink-600 rounded-2xl opacity-0 group-hover:opacity-100 blur transition duration-500"></div>
+            <div class="relative bg-white dark:bg-slate-800 rounded-2xl p-8 border border-slate-200 dark:border-slate-700 hover:border-transparent transition-all duration-300 transform hover:-translate-y-1">
+                <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center mb-6 shadow-lg shadow-purple-500/30 group-hover:shadow-xl group-hover:shadow-purple-500/50 transition-all duration-300 group-hover:scale-110">
+                    <span class="text-3xl">📈</span>
+                </div>
+                <h3 class="text-2xl font-bold mb-3 text-slate-900 dark:text-slate-100">Advanced Analytics</h3>
+                <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+                    Comprehensive performance metrics, win rates, profit factors, and psychological insights to level up your game.
+                </p>
+                <div class="mt-6 flex items-center text-purple-600 dark:text-purple-400 font-medium group-hover:gap-2 transition-all">
+                    <span>Learn more</span>
+                    <svg class="w-5 h-5 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feature Card 3 -->
+        <div class="group relative">
+            <div class="absolute -inset-0.5 bg-gradient-to-r from-pink-500 to-rose-600 rounded-2xl opacity-0 group-hover:opacity-100 blur transition duration-500"></div>
+            <div class="relative bg-white dark:bg-slate-800 rounded-2xl p-8 border border-slate-200 dark:border-slate-700 hover:border-transparent transition-all duration-300 transform hover:-translate-y-1">
+                <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-pink-500 to-pink-600 flex items-center justify-center mb-6 shadow-lg shadow-pink-500/30 group-hover:shadow-xl group-hover:shadow-pink-500/50 transition-all duration-300 group-hover:scale-110">
+                    <span class="text-3xl">📝</span>
+                </div>
+                <h3 class="text-2xl font-bold mb-3 text-slate-900 dark:text-slate-100">Market Observations</h3>
+                <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+                    Document market insights, emotional states, and chart patterns. Build your personal knowledge base.
+                </p>
+                <div class="mt-6 flex items-center text-pink-600 dark:text-pink-400 font-medium group-hover:gap-2 transition-all">
+                    <span>Learn more</span>
+                    <svg class="w-5 h-5 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feature Card 4 -->
+        <div class="group relative">
+            <div class="absolute -inset-0.5 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-2xl opacity-0 group-hover:opacity-100 blur transition duration-500"></div>
+            <div class="relative bg-white dark:bg-slate-800 rounded-2xl p-8 border border-slate-200 dark:border-slate-700 hover:border-transparent transition-all duration-300 transform hover:-translate-y-1">
+                <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-cyan-500 to-cyan-600 flex items-center justify-center mb-6 shadow-lg shadow-cyan-500/30 group-hover:shadow-xl group-hover:shadow-cyan-500/50 transition-all duration-300 group-hover:scale-110">
+                    <span class="text-3xl">💼</span>
+                </div>
+                <h3 class="text-2xl font-bold mb-3 text-slate-900 dark:text-slate-100">Multiple Accounts</h3>
+                <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+                    Manage unlimited trading accounts - manual entries, live MT5 integration, and consolidated analytics.
+                </p>
+                <div class="mt-6 flex items-center text-cyan-600 dark:text-cyan-400 font-medium group-hover:gap-2 transition-all">
+                    <span>Learn more</span>
+                    <svg class="w-5 h-5 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feature Card 5 -->
+        <div class="group relative">
+            <div class="absolute -inset-0.5 bg-gradient-to-r from-violet-500 to-purple-600 rounded-2xl opacity-0 group-hover:opacity-100 blur transition duration-500"></div>
+            <div class="relative bg-white dark:bg-slate-800 rounded-2xl p-8 border border-slate-200 dark:border-slate-700 hover:border-transparent transition-all duration-300 transform hover:-translate-y-1">
+                <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-violet-500 to-violet-600 flex items-center justify-center mb-6 shadow-lg shadow-violet-500/30 group-hover:shadow-xl group-hover:shadow-violet-500/50 transition-all duration-300 group-hover:scale-110">
+                    <span class="text-3xl">🌙</span>
+                </div>
+                <h3 class="text-2xl font-bold mb-3 text-slate-900 dark:text-slate-100">Light & Dark Mode</h3>
+                <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+                    Beautiful themes for any time of day. Easy on the eyes during marathon trading sessions.
+                </p>
+                <div class="mt-6 flex items-center text-violet-600 dark:text-violet-400 font-medium group-hover:gap-2 transition-all">
+                    <span>Learn more</span>
+                    <svg class="w-5 h-5 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feature Card 6 -->
+        <div class="group relative">
+            <div class="absolute -inset-0.5 bg-gradient-to-r from-emerald-500 to-teal-600 rounded-2xl opacity-0 group-hover:opacity-100 blur transition duration-500"></div>
+            <div class="relative bg-white dark:bg-slate-800 rounded-2xl p-8 border border-slate-200 dark:border-slate-700 hover:border-transparent transition-all duration-300 transform hover:-translate-y-1">
+                <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center mb-6 shadow-lg shadow-emerald-500/30 group-hover:shadow-xl group-hover:shadow-emerald-500/50 transition-all duration-300 group-hover:scale-110">
+                    <span class="text-3xl">🔌</span>
+                </div>
+                <h3 class="text-2xl font-bold mb-3 text-slate-900 dark:text-slate-100">MT5 Integration</h3>
+                <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+                    Seamless synchronization with MetaTrader 5. Auto-import trades and balance updates in real-time.
+                </p>
+                <div class="mt-6 flex items-center text-emerald-600 dark:text-emerald-400 font-medium group-hover:gap-2 transition-all">
+                    <span>Learn more</span>
+                    <svg class="w-5 h-5 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CTA Section with premium design -->
+<div class="relative mt-20 overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 opacity-90"></div>
+    <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAxMCAwIEwgMCAwIDAgMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1vcGFjaXR5PSIwLjEiIHN0cm9rZS13aWR0aD0iMSIvPjwvcGF0dGVybj48L2RlZnM+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0idXJsKCNncmlkKSIvPjwvc3ZnPg==')] opacity-20"></div>
+    
+    <div class="relative px-6 py-20 text-center">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">
+                Ready to Transform Your Trading?
+            </h2>
+            <p class="text-xl text-blue-100 mb-10 leading-relaxed">
+                Join thousands of traders who have improved their performance and psychology with our platform. Start your journey to consistent profitability today.
+            </p>
+            
+            {% if not user.is_authenticated %}
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="{% url 'accounts:register' %}" 
+                   class="group inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl bg-white hover:bg-slate-50 text-slate-900 text-lg font-semibold shadow-2xl hover:shadow-3xl transition-all duration-300 hover:scale-105">
+                    <span>Create Free Account</span>
+                    <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                    </svg>
+                </a>
+                <a href="#features" 
+                   class="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl bg-white/10 backdrop-blur hover:bg-white/20 text-white text-lg font-semibold border border-white/30 hover:border-white/50 transition-all duration-300">
+                    <span>Learn More</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </a>
+            </div>
+            {% endif %}
+            
+            <div class="mt-12 flex items-center justify-center gap-8 text-white/80">
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                    </svg>
+                    <span>No credit card required</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                    </svg>
+                    <span>Free forever plan</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
